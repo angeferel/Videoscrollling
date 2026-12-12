@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOULÉE — Video scrolling</title>
+  <link rel="stylesheet" href="video-scroll.css">
+</head>
+<body>
+
+  <!--
+    1. SCÈNE VIDÉO (fixe, derrière tout)
+    - Pas d'attribut `src` : c'est le JS qui charge la vidéo (évite un double téléchargement).
+    - data-src / data-src-small : source desktop / source allégée (mobile).
+    - data-fps : cadence réelle de la vidéo (ffprobe -show_entries stream=r_frame_rate).
+  -->
+  <div class="scrub-stage" data-scrub-stage data-state="loading">
+    <video
+      class="scrub-video"
+      data-src="video.mp4"
+      data-src-small="video-mobile.mp4"
+      data-small-media="(max-width: 800px)"
+      data-fps="24"
+      poster="poster.jpg"
+      muted playsinline preload="auto"
+      disablepictureinpicture disableremoteplayback
+      tabindex="-1" aria-hidden="true"></video>
+    <div class="scrub-scrim"></div>
+    <div class="scrub-loader" aria-hidden="true"></div>
+  </div>
+
+  <!-- 2. CALQUE DE TEXTE (fixe, au-dessus de la vidéo) -->
+  <section class="hero" id="top">
+    <h1>Chaque foulée<br>compte.</h1>
+    <h1 class="hero-right">Énergie à l'avant.<br><span class="accent">Précision</span> au sol.</h1>
+  </section>
+
+  <!--
+    3. PISTE DE SCROLL (transparente)
+    .scrub-range = distance pendant laquelle la vidéo avance (0 % → 100 %).
+    Le padding-bas de .scrub-track laisse la vidéo visible pendant que le contenu remonte.
+  -->
+  <div class="scrub-track" aria-hidden="true">
+    <div class="scrub-range" data-scrub-range></div>
+  </div>
+
+  <!-- 4. CONTENU SUIVANT : recouvre la scène vidéo -->
+  <main class="content">
+    <p>
+      Une paire ne devrait jamais se faire remarquer par l'inconfort.
+      Elle s'efface — jusqu'à ce que la route se durcisse.
+    </p>
+  </main>
+
+  <script src="video-scroll.js" defer></script>
+</body>
+</html>

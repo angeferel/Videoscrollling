@@ -1,0 +1,124 @@
+/* =========================================================
+   video-scroll.css — vidéo pilotée par le scroll
+   ========================================================= */
+
+:root {
+  --ink: #111114;
+  --pink: #F0158C;
+
+  /* Longueurs en unités "stables" (svh/lvh) : elles ne bougent pas quand la barre
+     d'adresse mobile apparaît/disparaît → pas de saut de progression.
+     Valeurs vh = repli pour les navigateurs anciens. */
+  --scrub-length: 120vh;  /* scroll pendant lequel la vidéo avance */
+  --scrub-tail: 100vh;    /* fenêtre où la vidéo reste visible sous le contenu qui monte */
+  --stage-h: 100vh;
+}
+@supports (height: 100svh) { :root { --scrub-length: 120svh; --scrub-tail: 100svh; } }
+@supports (height: 100lvh) { :root { --stage-h: 100lvh; } } /* la scène ne se redimensionne jamais */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+/* ---------- Scène vidéo ---------- */
+.scrub-stage {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: var(--stage-h);
+  z-index: 0;
+  overflow: hidden;
+  background: var(--ink);
+  contain: strict;                 /* isole le rendu : la vidéo ne déclenche aucun reflow ailleurs */
+}
+
+.scrub-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;               /* ratio conservé, recadrage centré sur tout écran */
+  object-position: var(--scrub-focus, 50% 50%);  /* ex. --scrub-focus: 70% 50% pour décaler le sujet en portrait */
+  pointer-events: none;
+}
+
+/* Le dégradé est un frère de la vidéo, SANS z-index négatif
+   (dans le code d'origine il passait derrière la vidéo et restait invisible). */
+.scrub-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(17,17,20,.55) 0%, rgba(17,17,20,.15) 30%,
+    rgba(17,17,20,.35) 70%, rgba(17,17,20,.9) 100%);
+}
+
+/* Barre de chargement fine (progression du téléchargement de la vidéo) */
+.scrub-loader {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: var(--pink);
+  transform: scaleX(var(--scrub-load, 0));
+  transform-origin: left;
+  transition: opacity .4s;
+}
+[data-state="ready"]  .scrub-loader,
+[data-state="static"] .scrub-loader,
+[data-state="error"]  .scrub-loader { opacity: 0; }
+
+/* ---------- Calque de texte ---------- */
+.hero {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;                  /* texte toujours visible, même barre d'adresse affichée */
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 0 clamp(20px, 4vw, 60px) 12vh;
+  pointer-events: none;
+}
+.hero h1 {
+  margin: 0;
+  max-width: 480px;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.12;
+}
+.hero-right { text-align: right; }
+.accent { color: var(--pink); }
+
+@media (max-width: 800px) {
+  .hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+  .hero-right { text-align: left; }
+}
+
+/* ---------- Piste de scroll ---------- */
+.scrub-track { padding-bottom: var(--scrub-tail); }
+.scrub-range { height: var(--scrub-length); }
+
+/* ---------- Contenu qui recouvre la scène ---------- */
+.content {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  padding: 110px clamp(20px, 4vw, 60px);
+  background: var(--ink);
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+  line-height: 1.4;
+  text-align: center;
+}
+.content p { max-width: 820px; margin: 0 auto; }
+
+/* Mouvement réduit : plus de scrub, on garde seulement l'image fixe (poster) */
+@media (prefers-reduced-motion: reduce) {
+  :root { --scrub-length: 0px; }
+}
